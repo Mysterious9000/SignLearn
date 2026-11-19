@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignLearn — {{ cls.name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EAF4FF; --card: #FFFFFF; --ink: #2D2A4A; --muted: #7B84AC;
+    --pink: #FF6FA5; --pink-dark: #E8548A; --yellow: #FFC93C;
+    --mint: #4ECDC4; --mint-dark: #37A79E; --purple: #8C7AE6; --purple-dark: #6E5AC7; --coral: #FF7A6B;
+    --gold: #FFD700; --silver: #B9C4DB; --bronze: #E3A165;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg);
+    font-family: 'Nunito', sans-serif; color: var(--ink);
+    padding: 56px 20px; text-align: center; position: relative; overflow-x: hidden;
+  }
+  .doodle { position: absolute; opacity: 0.85; pointer-events: none; }
+  .star1 { top: 6%; left: 8%; font-size: 26px; }
+  .star2 { top: 9%; right: 10%; font-size: 22px; }
+
+  .eyebrow { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; color: var(--purple); margin-bottom: 6px; }
+  h1 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 8px; color: var(--pink-dark); }
+  .teacher-line { color: var(--muted); font-weight: 700; font-size: 14px; margin-bottom: 18px; }
+
+  .flash {
+    background: #FFF7DB; border: 2px solid var(--yellow); color: #7A5A00;
+    padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 800;
+    width: 560px; max-width: 92vw; margin: 0 auto 18px;
+  }
+
+  .code-box {
+    display: inline-block; background: var(--card); border-radius: 22px; padding: 14px 26px; margin-bottom: 28px;
+    box-shadow: 0 6px 0 #D6E4F5, 0 8px 18px rgba(45,42,74,0.06); border: 3px dashed #C9DEF7;
+  }
+  .code-label { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 12px; color: var(--muted); }
+  .code-value { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: 0.22em; color: var(--purple-dark); }
+
+  table {
+    width: 560px; max-width: 92vw; margin: 0 auto; border-collapse: separate; border-spacing: 0;
+    background: var(--card); border-radius: 22px; overflow: hidden;
+    box-shadow: 0 8px 0 #D6E4F5, 0 10px 24px rgba(45,42,74,0.08);
+    border: 3px dashed #C9DEF7;
+  }
+  th, td { padding: 13px 14px; text-align: left; }
+  th { background: #F5F9FF; color: var(--purple); font-family: 'Baloo 2', sans-serif; font-size: 12px; font-weight: 700; }
+  td { font-size: 14px; font-weight: 700; border-top: 2px dashed #EAF0FA; }
+  td.num { font-family: 'Baloo 2', sans-serif; }
+  td.pct { color: var(--mint-dark); font-family: 'Baloo 2', sans-serif; }
+  .not-played { color: #AAB3CF; font-weight: 600; font-style: italic; }
+  .me-row td { background: #FFF8FB; }
+  .rank-1 { color: var(--gold); } .rank-2 { color: var(--silver); } .rank-3 { color: var(--bronze); }
+
+  .small-btn {
+    padding: 6px 12px; background: var(--coral); color: white; border: none; border-radius: 10px;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .small-btn:hover { background: #F0604F; }
+
+  .empty { color: var(--muted); font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 15px; margin-top: 10px; }
+
+  .footer-actions { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .link-btn { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; color: var(--muted); text-decoration: none; background: none; border: none; cursor: pointer; padding: 0; }
+  .link-btn:hover { color: var(--pink); }
+  .danger-btn { color: var(--coral); }
+  .danger-btn:hover { color: #D2452F; }
+</style>
+</head>
+<body>
+  <div class="doodle star1">⭐</div>
+  <div class="doodle star2">✨</div>
+
+  <div class="eyebrow">{{ 'class dashboard' if is_owner else 'your class' }}</div>
+  <h1>{{ cls.name }}</h1>
+  <div class="teacher-line">Teacher: {{ cls.teacher_emoji }} {{ cls.teacher_name }}</div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+
+  {% if is_owner %}
+  <div class="code-box">
+    <div class="code-label">Share this code with your students</div>
+    <div class="code-value">{{ cls.code }}</div>
+  </div>
+  {% endif %}
+
+  {% if members %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Student</th><th>Games</th><th>Best</th><th>Average</th>
+        {% if is_owner %}<th></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr class="{{ 'me-row' if m.id == my_id else '' }}">
+        <td class="num {{ 'rank-' ~ loop.index if loop.index <= 3 and m.games_played else '' }}">{{ loop.index }}</td>
+        <td>{{ m.emoji }} {{ m.username }}{% if m.is_vip %} 👑{% endif %}{% if m.id == my_id %} <span class="not-played">(you)</span>{% endif %}</td>
+        {% if m.games_played %}
+          <td class="num">{{ m.games_played }}</td>
+          <td class="num">{{ m.best_score }} / {{ m.total_rounds }}</td>
+          <td class="pct">{{ m.avg_pct|int }}%</td>
+        {% else %}
+          <td colspan="3" class="not-played">hasn't played yet</td>
+        {% endif %}
+        {% if is_owner %}
+        <td>
+          <form method="POST" action="{{ url_for('class_remove_student', class_id=cls.id, user_id=m.id) }}"
+                onsubmit="return confirm('Remove {{ m.username }} from this class?');">
+            <button class="small-btn" type="submit">Remove</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty">No students have joined yet{{ ' — share the code above!' if is_owner else '.' }}</div>
+  {% endif %}
+
+  <div class="footer-actions">
+    {% if is_owner %}
+      <form method="POST" action="{{ url_for('class_delete', class_id=cls.id) }}"
+            onsubmit="return confirm('Delete this whole class? Students keep their scores, but the class and its member list will be removed.');">
+        <button class="link-btn danger-btn" type="submit">Delete this class</button>
+      </form>
+    {% else %}
+      <form method="POST" action="{{ url_for('class_leave', class_id=cls.id) }}"
+            onsubmit="return confirm('Leave this class?');">
+        <button class="link-btn danger-btn" type="submit">Leave this class</button>
+      </form>
+    {% endif %}
+    <a class="link-btn" href="{{ url_for('classes_page') }}">← Back to My Classes</a>
+  </div>
+</body>
+</html>

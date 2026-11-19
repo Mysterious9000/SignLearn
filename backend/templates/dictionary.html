@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignLearn — Sign Dictionary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EAF4FF; --card: #FFFFFF; --ink: #2D2A4A; --muted: #7B84AC;
+    --pink: #FF6FA5; --pink-dark: #E8548A; --yellow: #FFC93C;
+    --mint: #4ECDC4; --mint-dark: #37A79E; --purple: #8C7AE6; --purple-dark: #6E5AC7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg);
+    font-family: 'Nunito', sans-serif; color: var(--ink);
+    padding: 48px 20px 60px; text-align: center; position: relative; overflow-x: hidden;
+  }
+  .doodle { position: absolute; opacity: 0.85; pointer-events: none; }
+  .star1 { top: 5%; left: 7%; font-size: 26px; transform: rotate(-10deg); }
+  .star2 { top: 8%; right: 9%; font-size: 22px; transform: rotate(14deg); }
+
+  .eyebrow { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; color: var(--purple); margin-bottom: 6px; }
+  h1 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 6px; color: var(--pink-dark); }
+  .subtitle { color: var(--muted); font-weight: 700; font-size: 14px; margin: 0 0 22px; }
+
+  .search {
+    width: 440px; max-width: 92vw; padding: 13px 18px; background: #fff; border: 3px dashed #C9DEF7;
+    border-radius: 999px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700;
+    color: var(--ink); outline: none; text-align: center;
+  }
+  .search:focus { border-color: var(--pink); }
+
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px auto 26px; max-width: 640px; }
+  .chip {
+    padding: 8px 16px; background: var(--card); color: var(--purple-dark); border: none; border-radius: 999px;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 3px 0 #D6E4F5; transition: transform 0.1s;
+  }
+  .chip:hover { transform: translateY(1px); }
+  .chip.active { background: var(--pink); color: #fff; box-shadow: 0 3px 0 var(--pink-dark); }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 20px; max-width: 1040px; margin: 0 auto; text-align: left;
+  }
+  .card {
+    background: var(--card); border-radius: 22px; padding: 14px 14px 16px;
+    box-shadow: 0 6px 0 #D6E4F5, 0 8px 18px rgba(45,42,74,0.06); border: 3px dashed #C9DEF7;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .media {
+    position: relative; background: #F5F9FF; border-radius: 16px; aspect-ratio: 1 / 1;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .media img, .media video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .no-media { color: #AAB3CF; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; padding: 12px; text-align: center; }
+  .mini-ref {
+    position: absolute; right: 8px; bottom: 8px; width: 64px; height: 64px; border-radius: 12px;
+    background: #fff; border: 2px solid #DCE9FB; padding: 2px;
+  }
+  .mini-ref img { width: 100%; height: 100%; object-fit: contain; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .label { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 24px; color: var(--ink); line-height: 1.1; }
+  .tag {
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .tag-alphabet { background: #FFE9F1; color: var(--pink-dark); }
+  .tag-number { background: #E2F7F5; color: var(--mint-dark); }
+  .tag-word { background: #F1EDFF; color: var(--purple-dark); }
+  .tag-dynamic { background: #FFF3CC; color: #8A6A00; }
+
+  .desc { font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+  .desc.empty { color: #AAB3CF; font-style: italic; font-weight: 600; }
+  .related { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .rel-chip {
+    background: #F1EDFF; color: var(--purple-dark); border: none; border-radius: 999px; padding: 4px 10px;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .rel-chip:hover { background: var(--purple); color: #fff; }
+
+  .empty-state { color: var(--muted); font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 16px; margin-top: 30px; }
+  .count { color: var(--muted); font-weight: 700; font-size: 13px; margin-bottom: 16px; }
+
+  .back-link {
+    display: inline-block; margin-top: 34px; font-family: 'Baloo 2', sans-serif;
+    font-weight: 700; font-size: 13px; color: var(--muted); text-decoration: none;
+  }
+  .back-link:hover { color: var(--pink); }
+</style>
+</head>
+<body>
+  <div class="doodle star1">⭐</div>
+  <div class="doodle star2">✨</div>
+
+  <div class="eyebrow">look it up!</div>
+  <h1>📖 Sign Dictionary</h1>
+  <p class="subtitle">Search a sign, see how it looks, and find related ones</p>
+
+  {% if entries %}
+    <input class="search" id="search" type="search" placeholder="Search a sign, e.g. A, Hello…" autocomplete="off">
+
+    <div class="chips" id="chips">
+      <button class="chip active" data-cat="all">All</button>
+      <button class="chip" data-cat="alphabet">🔤 Alphabet</button>
+      <button class="chip" data-cat="number">🔢 Numbers</button>
+      <button class="chip" data-cat="word">💬 Words</button>
+      <button class="chip" data-cat="dynamic">🎬 Moving</button>
+    </div>
+
+    <div class="count" id="count"></div>
+
+    <div class="grid" id="grid">
+      {% for e in entries %}
+      <div class="card" data-cat="{{ e.category }}" data-label="{{ e.label|lower }}"
+           data-text="{{ (e.label ~ ' ' ~ e.description ~ ' ' ~ e.related|join(' '))|lower }}">
+        <div class="media">
+          {% if e.video %}
+            <video src="{{ url_for('static', filename=e.video) }}" muted loop playsinline controls preload="metadata"></video>
+          {% elif e.photo %}
+            <img src="{{ url_for('static', filename=e.photo) }}" alt="Sign for {{ e.label }}" loading="lazy">
+          {% elif e.ref %}
+            <img src="{{ url_for('static', filename=e.ref) }}" alt="Hand map for {{ e.label }}" loading="lazy">
+          {% else %}
+            <div class="no-media">No picture yet</div>
+          {% endif %}
+          {% if e.ref and (e.video or e.photo) %}
+            <div class="mini-ref" title="Hand map from recorded data"><img src="{{ url_for('static', filename=e.ref) }}" alt="Hand map" loading="lazy"></div>
+          {% endif %}
+        </div>
+        <div class="row">
+          <div class="label">{{ e.label }}</div>
+          <span class="tag tag-{{ e.category }}">{{ {'alphabet': 'Alphabet', 'number': 'Number', 'word': 'Word', 'dynamic': 'Moving'}.get(e.category, e.category) }}</span>
+        </div>
+        {% if e.description %}
+          <div class="desc">{{ e.description }}</div>
+        {% else %}
+          <div class="desc empty">No description yet</div>
+        {% endif %}
+        {% if e.related %}
+          <div class="related">Related:
+            {% for r in e.related %}<button class="rel-chip" type="button" data-q="{{ r }}">{{ r }}</button>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="empty-state" id="none" style="display:none;">No signs match your search.</div>
+  {% else %}
+    <div class="empty-state">The dictionary is empty.<br>
+      <span style="font-weight:600; font-size:14px;">Run <code>python build_dictionary.py</code>, then copy <code>dictionary.json</code> next to auth.py.</span>
+    </div>
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+  <script>
+    const search = document.getElementById("search");
+    const cards = Array.from(document.querySelectorAll("#grid .card"));
+    const chips = Array.from(document.querySelectorAll("#chips .chip"));
+    const countEl = document.getElementById("count");
+    const noneEl = document.getElementById("none");
+    let category = "all";
+
+    function applyFilter() {
+      if (!search) return;
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      cards.forEach(card => {
+        const okCat = category === "all" || card.dataset.cat === category;
+        const okText = !q || card.dataset.text.includes(q);
+        const show = okCat && okText;
+        card.style.display = show ? "" : "none";
+        if (show) shown++;
+      });
+      countEl.textContent = shown + (shown === 1 ? " sign" : " signs");
+      noneEl.style.display = shown ? "none" : "block";
+    }
+
+    if (search) {
+      search.addEventListener("input", applyFilter);
+      chips.forEach(chip => chip.addEventListener("click", () => {
+        category = chip.dataset.cat;
+        chips.forEach(c => c.classList.toggle("active", c === chip));
+        applyFilter();
+      }));
+      document.querySelectorAll(".rel-chip").forEach(btn => btn.addEventListener("click", () => {
+        category = "all";
+        chips.forEach(c => c.classList.toggle("active", c.dataset.cat === "all"));
+        search.value = btn.dataset.q;
+        applyFilter();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+      applyFilter();
+    }
+  </script>
+</body>
+</html>

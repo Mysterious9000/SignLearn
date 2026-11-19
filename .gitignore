@@ -1,0 +1,14 @@
+# Virtual environments (the three venv folders)
+/venv/
+/venv_backend/
+/venv_collect/
+
+# Python junk
+__pycache__/
+*.pyc
+
+# User accounts and password hashes - never publish
+signlearn.db
+
+# Editor settings
+.vscode/

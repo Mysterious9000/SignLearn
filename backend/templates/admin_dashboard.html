@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignLearn — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF4E9; --card: #FFFFFF; --card-alt: #FAF7F0; --ink: #3A3350; --muted: #948C9E;
+    --plum: #6E5AC7; --gold: #E0AC1E; --mint: #37A79E; --coral: #E86A5C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); font-family: 'Nunito', sans-serif;
+    color: var(--ink); padding: 32px;
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .eyebrow { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 12px; color: var(--plum); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+  h1 { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 26px; margin: 0; }
+  a.logout { color: var(--muted); text-decoration: none; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; }
+  a.logout:hover { color: var(--coral); }
+
+  h2 {
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 16px;
+    color: var(--mint); border-bottom: 2px dashed #EFE6D6; padding-bottom: 10px; margin-top: 40px;
+  }
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card);
+    border-radius: 18px; overflow: hidden; margin-top: 14px;
+    box-shadow: 0 6px 0 #EFE6D6, 0 10px 22px rgba(58,51,80,0.05);
+  }
+  th, td { padding: 12px 15px; text-align: left; font-size: 13px; }
+  th {
+    background: var(--card-alt); color: var(--muted);
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 11px; text-transform: uppercase;
+  }
+  td { border-top: 2px dashed #F0EBDF; font-weight: 700; }
+
+  .badge-vip { color: var(--gold); font-weight: 800; font-family: 'Baloo 2', sans-serif; font-size: 12px; }
+  .badge-none { color: #C9C2D4; }
+
+  .btn {
+    display: inline-block; padding: 6px 12px; border-radius: 10px; font-size: 11px;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; text-decoration: none;
+    color: white; border: none; cursor: pointer; margin-right: 6px;
+  }
+  .btn-vip { background: var(--gold); }
+  .btn-danger { background: var(--coral); }
+  .btn-save { background: var(--mint); }
+
+  .score-form { display: inline-flex; gap: 6px; align-items: center; }
+  .score-form input[type="number"] {
+    width: 55px; padding: 5px; border-radius: 8px; border: 2px solid #EFE6D6;
+    background: var(--card-alt); color: var(--ink); font-family: 'Baloo 2', sans-serif; font-weight: 700;
+  }
+  .empty { color: var(--muted); padding: 24px; text-align: center; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div>
+      <div class="eyebrow">teacher's desk</div>
+      <h1>🔒 SignLearn Admin</h1>
+    </div>
+    <a class="logout" href="{{ url_for('admin_logout') }}">Log out</a>
+  </div>
+
+  <h2>Users ({{ users|length }})</h2>
+  {% if users %}
+  <table>
+    <thead><tr><th>Badge</th><th>Username</th><th>VIP</th><th>Games</th><th>Best Score</th><th>Joined</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.emoji }}</td>
+        <td>{{ user.username }}</td>
+        <td>{% if user.is_vip %}<span class="badge-vip">👑 VIP</span>{% else %}<span class="badge-none">—</span>{% endif %}</td>
+        <td>{{ user.games_played }}</td>
+        <td>{{ user.best_score if user.best_score is not none else "—" }}</td>
+        <td>{{ user.created_at }}</td>
+        <td>
+          <a class="btn btn-vip" href="{{ url_for('toggle_vip', user_id=user.id, username=user.username) }}">
+            {% if user.is_vip %}Revoke{% else %}Grant VIP{% endif %}
+          </a>
+          <a class="btn btn-danger" href="{{ url_for('remove_user', user_id=user.id) }}"
+             onclick="return confirm('Delete user {{ user.username }} and all their scores?');">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty">No registered users yet.</div>{% endif %}
+
+  <h2>All Scores ({{ scores|length }})</h2>
+  {% if scores %}
+  <table>
+    <thead><tr><th>Player</th><th>Score</th><th>Rounds</th><th>Played At</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for s in scores %}
+      <tr>
+        <td>{{ s.username }}</td>
+        <td>{{ s.score }}</td>
+        <td>{{ s.total_rounds }}</td>
+        <td>{{ s.played_at }}</td>
+        <td>
+          <form class="score-form" method="POST" action="{{ url_for('edit_score', score_id=s.id) }}">
+            <input type="number" name="score" value="{{ s.score }}" min="0" max="{{ s.total_rounds }}">
+            <button class="btn btn-save" type="submit">Save</button>
+          </form>
+          <a class="btn btn-danger" href="{{ url_for('remove_score', score_id=s.id) }}"
+             onclick="return confirm('Delete this score entry?');">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty">No scores recorded yet.</div>{% endif %}
+</body>
+</html>

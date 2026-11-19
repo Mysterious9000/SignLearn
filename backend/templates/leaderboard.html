@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignLearn — Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EAF4FF; --card: #FFFFFF; --ink: #2D2A4A; --muted: #7B84AC;
+    --pink: #FF6FA5; --yellow: #FFC93C; --mint: #4ECDC4; --purple: #8C7AE6;
+    --gold: #FFD700; --silver: #B9C4DB; --bronze: #E3A165;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg);
+    font-family: 'Nunito', sans-serif; color: var(--ink);
+    padding: 56px 20px; text-align: center; position: relative; overflow-x: hidden;
+  }
+  .doodle { position: absolute; opacity: 0.85; pointer-events: none; }
+  .star1 { top: 6%; left: 10%; font-size: 26px; }
+  .star2 { top: 8%; right: 12%; font-size: 22px; }
+
+  .eyebrow { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; color: var(--purple); margin-bottom: 6px; }
+  h1 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 34px; margin: 0 0 32px; }
+
+  table {
+    width: 520px; max-width: 92vw; margin: 0 auto; border-collapse: separate; border-spacing: 0;
+    background: var(--card); border-radius: 22px; overflow: hidden;
+    box-shadow: 0 8px 0 #D6E4F5, 0 10px 24px rgba(45,42,74,0.08);
+    border: 3px dashed #C9DEF7;
+  }
+  th, td { padding: 14px 18px; text-align: left; }
+  th {
+    background: #F5F9FF; color: var(--purple);
+    font-family: 'Baloo 2', sans-serif; font-size: 12px; font-weight: 700;
+  }
+  td { font-size: 15px; font-weight: 700; border-top: 2px dashed #EAF0FA; }
+  td.rank-cell { font-family: 'Baloo 2', sans-serif; }
+  td.score-cell { color: var(--mint); font-family: 'Baloo 2', sans-serif; }
+
+  .rank-1 { color: var(--gold); }
+  .rank-2 { color: var(--silver); }
+  .rank-3 { color: var(--bronze); }
+
+  .empty-msg { color: var(--muted); margin-top: 50px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 15px; }
+
+  .back-link {
+    display: inline-block; margin-top: 30px; font-family: 'Baloo 2', sans-serif;
+    font-weight: 700; font-size: 13px; color: var(--muted); text-decoration: none;
+  }
+  .back-link:hover { color: var(--pink); }
+</style>
+</head>
+<body>
+  <div class="doodle star1">⭐</div>
+  <div class="doodle star2">✨</div>
+
+  <div class="eyebrow">top of the class</div>
+  <h1>🏆 Leaderboard</h1>
+
+  <table id="leaderboard-table">
+    <thead><tr><th>Rank</th><th>Player</th><th>Best Score</th></tr></thead>
+    <tbody id="leaderboard-body"></tbody>
+  </table>
+
+  <div class="empty-msg" id="empty-msg" style="display:none;">No scores yet — be the first to play! 🎉</div>
+
+  <a class="back-link" href="http://127.0.0.1:5002/dashboard">← Back to Dashboard</a>
+
+  <script>
+    async function loadLeaderboard() {
+      const res = await fetch("/api/leaderboard");
+      const data = await res.json();
+      const tbody = document.getElementById("leaderboard-body");
+      const emptyMsg = document.getElementById("empty-msg");
+      tbody.innerHTML = "";
+
+      if (data.length === 0) {
+        document.getElementById("leaderboard-table").style.display = "none";
+        emptyMsg.style.display = "block";
+        return;
+      }
+
+      data.forEach(entry => {
+        const row = document.createElement("tr");
+        const rankClass = entry.rank <= 3 ? `rank-${entry.rank}` : "";
+        const vipBadge = entry.is_vip ? ' <span title="VIP member">👑</span>' : '';
+        row.innerHTML = `
+          <td class="rank-cell ${rankClass}">#${entry.rank}</td>
+          <td>${entry.emoji} ${entry.username}${vipBadge}</td>
+          <td class="score-cell">${entry.best_score} / ${entry.total_rounds}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+    loadLeaderboard();
+    setInterval(loadLeaderboard, 5000);
+  </script>
+</body>
+</html>

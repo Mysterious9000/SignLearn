@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignLearn — Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EAF4FF; --card: #FFFFFF; --ink: #2D2A4A; --muted: #7B84AC;
+    --pink: #FF6FA5; --pink-dark: #E8548A; --yellow: #FFC93C;
+    --mint: #4ECDC4; --mint-dark: #37A79E; --purple: #8C7AE6; --coral: #FF7A6B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg);
+    font-family: 'Nunito', sans-serif; color: var(--ink);
+    padding: 40px 20px; text-align: center; position: relative; overflow-x: hidden;
+  }
+  .doodle { position: absolute; opacity: 0.8; pointer-events: none; }
+  .star1 { top: 4%; left: 6%; font-size: 24px; }
+  .star2 { top: 4%; right: 6%; font-size: 22px; }
+
+  .eyebrow { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 13px; color: var(--purple); margin-bottom: 6px; }
+  h1 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 30px; margin: 0 0 6px; color: var(--pink-dark); }
+  .subtitle { color: var(--muted); margin: 0 0 4px; font-size: 14px; font-weight: 700; }
+  .nav-line { font-size: 13px; margin-bottom: 28px; font-weight: 700; }
+  .nav-line a { color: var(--purple); text-decoration: none; }
+  .nav-line a:hover { text-decoration: underline; }
+
+  .layout { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+
+  .video-container {
+    border-radius: 22px; overflow: hidden; width: 640px; max-width: 90vw;
+    border: 4px solid white; box-shadow: 0 8px 0 #D6E4F5, 0 10px 24px rgba(45,42,74,0.08);
+  }
+  .video-container img { display: block; width: 100%; }
+
+  .panel {
+    width: 280px; max-width: 90vw; text-align: left;
+    background: var(--card); border-radius: 22px; padding: 22px;
+    box-shadow: 0 8px 0 #D6E4F5, 0 10px 24px rgba(45,42,74,0.08);
+    border: 3px dashed #C9DEF7;
+  }
+
+  #pre-game { text-align: center; }
+  #pre-game p { color: var(--muted); font-size: 14px; font-weight: 700; }
+
+  .stat-row {
+    display: flex; justify-content: space-between; margin: 8px 0;
+    font-family: 'Baloo 2', sans-serif; font-size: 13px; color: var(--muted); font-weight: 700;
+  }
+  .stat-row span:last-child { color: var(--ink); font-weight: 800; }
+
+  .target-sign {
+    font-family: 'Baloo 2', sans-serif; font-size: 50px; font-weight: 800;
+    color: var(--pink-dark); text-align: center; margin: 16px 0;
+    background: #FFF0F6; border-radius: 18px; border: 3px dashed #FFD3E4; padding: 10px 0;
+  }
+
+  .timer-bar-bg { background: #F0F4FC; border-radius: 999px; overflow: hidden; height: 12px; margin: 14px 0; }
+  .timer-bar { background: var(--mint); height: 100%; width: 100%; border-radius: 999px; transition: width 0.2s linear, background 0.3s; }
+
+  .result-banner {
+    text-align: center; font-family: 'Baloo 2', sans-serif; font-size: 18px;
+    font-weight: 700; margin: 14px 0; min-height: 26px;
+  }
+  .result-correct { color: var(--mint-dark); }
+  .result-timeout { color: var(--coral); }
+
+  button {
+    display: block; width: 100%; padding: 13px; font-family: 'Baloo 2', sans-serif;
+    font-size: 15px; font-weight: 700; border: none; border-radius: 14px;
+    background: var(--pink); color: white; cursor: pointer; margin-top: 10px;
+    box-shadow: 0 4px 0 var(--pink-dark); transition: transform 0.1s, box-shadow 0.1s;
+  }
+  button:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--pink-dark); }
+
+  .seeing {
+    text-align: center; color: var(--muted); font-family: 'Baloo 2', sans-serif;
+    font-size: 12px; margin-top: 10px; font-weight: 700;
+  }
+
+  .game-over-box { text-align: center; }
+  .game-over-box h2 { font-family: 'Baloo 2', sans-serif; color: var(--mint-dark); margin-bottom: 6px; font-size: 22px; }
+  .game-over-box p { color: var(--muted); font-family: 'Baloo 2', sans-serif; font-size: 14px; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="doodle star1">⭐</div>
+  <div class="doodle star2">✨</div>
+
+  <div class="eyebrow">show me the sign!</div>
+  <h1>Sign Quiz 🎯</h1>
+  <p class="subtitle">Show the target sign before time runs out</p>
+  <p class="nav-line subtitle">
+    Playing as <strong style="color:var(--ink)">{{ username }}</strong> ·
+    <a href="http://127.0.0.1:5002/dashboard">Dashboard</a> ·
+    <a href="http://127.0.0.1:5002/leaderboard">Leaderboard</a>
+  </p>
+
+  <div class="layout">
+    <div class="video-container">
+      <img src="{{ url_for('video_feed') }}" alt="Live camera feed">
+    </div>
+
+    <div class="panel">
+      <div id="pre-game">
+        <p>Pick a quiz mode to begin:</p>
+        <div id="mode-grid" style="display:flex; flex-direction:column; gap:10px; margin-top:14px;"></div>
+      </div>
+
+      <div id="in-game" style="display:none;">
+        <div class="stat-row"><span>Round</span><span id="round-number">-</span></div>
+        <div class="stat-row"><span>Score</span><span id="score">0</span></div>
+        <div class="stat-row"><span>Streak</span><span id="streak">0</span></div>
+
+        <div class="target-sign" id="target-sign">-</div>
+
+        <div class="timer-bar-bg"><div class="timer-bar" id="timer-bar"></div></div>
+
+        <div class="result-banner" id="result-banner"></div>
+        <div class="seeing" id="motion-hint" style="display:none;">🎬 Do the whole movement, then hold the end of it</div>
+        <div class="seeing" id="seeing-text"></div>
+
+        <button id="next-btn" onclick="nextRound()" style="display:none;">Next Sign →</button>
+      </div>
+
+      <div id="game-over" class="game-over-box" style="display:none;">
+        <h2>Quiz Complete! 🎉</h2>
+        <p>Final Score: <span id="final-score">0</span> / <span id="final-total">0</span></p>
+        <button onclick="backToModeSelect()">Play Again 🔁</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let pollTimer = null;
+    let selectedCategory = "alphabet";
+
+    const MODE_INFO = {
+      alphabet: { label: "🔤 Alphabet", desc: "Letters A-Z" },
+      number:   { label: "🔢 Numbers", desc: "Digits 0-9" },
+      word:     { label: "💬 Words", desc: "Common words" },
+      dynamic:  { label: "🎬 Moving Signs", desc: "Signs with motion" },
+    };
+
+    async function loadModes() {
+      const res = await fetch("/categories");
+      const counts = await res.json();
+      const grid = document.getElementById("mode-grid");
+      grid.innerHTML = "";
+
+      Object.keys(MODE_INFO).forEach(key => {
+        const count = counts[key] || 0;
+        const info = MODE_INFO[key];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = count === 0;
+        btn.style.opacity = count === 0 ? "0.4" : "1";
+        btn.style.marginTop = "0";
+        btn.innerHTML = `${info.label} <span style="font-weight:600; font-size:12px; opacity:0.8;">(${count} signs)</span>`;
+        btn.addEventListener("click", () => {
+          if (count === 0) return;
+          selectedCategory = key;
+          startGame();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    async function startGame() {
+      const res = await fetch(`/start_game?category=${selectedCategory}`);
+      const data = await res.json();
+      document.getElementById("pre-game").style.display = "none";
+      document.getElementById("game-over").style.display = "none";
+      document.getElementById("in-game").style.display = "block";
+      document.getElementById("next-btn").style.display = "none";
+      document.getElementById("result-banner").textContent = "";
+      render(data);
+      startPolling();
+    }
+
+    loadModes();
+
+    async function nextRound() {
+      const res = await fetch("/next_round");
+      const data = await res.json();
+      document.getElementById("result-banner").textContent = "";
+      document.getElementById("next-btn").style.display = "none";
+      render(data);
+      startPolling();
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pollStatus, 300);
+    }
+
+    async function pollStatus() {
+      const res = await fetch("/status");
+      const data = await res.json();
+      render(data);
+
+      if (data.round_result) {
+        clearInterval(pollTimer);
+        showRoundResult(data);
+      }
+      if (data.game_over) {
+        clearInterval(pollTimer);
+        showGameOver(data);
+      }
+    }
+
+    function render(data) {
+      document.getElementById("round-number").textContent = `${data.round_number} / ${data.total_rounds}`;
+      document.getElementById("score").textContent = data.score;
+      document.getElementById("streak").textContent = data.streak;
+      document.getElementById("target-sign").textContent = data.target || "-";
+      document.getElementById("motion-hint").style.display = data.category === "dynamic" ? "block" : "none";
+
+      const pct = Math.max(0, Math.min(100, (data.time_left / 8) * 100));
+      const bar = document.getElementById("timer-bar");
+      bar.style.width = pct + "%";
+      bar.style.background = pct < 30 ? "#FF7A6B" : "#4ECDC4";
+
+      const seeing = data.current_prediction;
+      const seeingText = document.getElementById("seeing-text");
+      if (seeing && seeing.label) {
+        seeingText.textContent = `Seeing: ${seeing.label} (${(seeing.confidence * 100).toFixed(0)}%)`;
+      } else {
+        seeingText.textContent = "No hand detected yet";
+      }
+    }
+
+    function showRoundResult(data) {
+      const banner = document.getElementById("result-banner");
+      if (data.round_result === "correct") {
+        banner.textContent = "Correct! 🎉";
+        banner.className = "result-banner result-correct";
+      } else {
+        banner.textContent = `Time's up! It was "${data.target}"`;
+        banner.className = "result-banner result-timeout";
+      }
+      document.getElementById("next-btn").style.display = "block";
+    }
+
+    function showGameOver(data) {
+      document.getElementById("in-game").style.display = "none";
+      document.getElementById("game-over").style.display = "block";
+      document.getElementById("final-score").textContent = data.score;
+      document.getElementById("final-total").textContent = data.total_rounds;
+    }
+
+    function backToModeSelect() {
+      document.getElementById("game-over").style.display = "none";
+      document.getElementById("pre-game").style.display = "block";
+      loadModes();
+    }
+  </script>
+</body>
+</html>
